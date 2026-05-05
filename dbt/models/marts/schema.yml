@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: daily_revenue
+    description: Daily corrected revenue mart for executive and channel reporting.
+    columns:
+      - name: revenue_date
+        tests: [not_null]
+      - name: corrected_net_revenue
+        tests: [not_null]
+
+  - name: product_performance
+    description: Product-level sales, revenue, and return performance.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: customer_lifetime_value
+    description: Customer-level corrected revenue and activity metrics.
+    columns:
+      - name: customer_id
+        tests: [not_null]
+
+  - name: campaign_roi
+    description: Campaign-level corrected revenue and ROI.
+    columns:
+      - name: campaign_id
+        tests: [not_null]
+
+  - name: payment_failure_analysis
+    description: Payment status and failure-rate analysis by method.
+    columns:
+      - name: payment_method_group
+        tests: [not_null]
+
+  - name: return_rate_analysis
+    description: Product return rates and refund amounts.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: inventory_stockout_risk
+    description: Inventory availability mart for stockout-risk monitoring.
+    columns:
+      - name: product_id
+        tests: [not_null]
+
+  - name: executive_kpi_summary
+    description: One-row executive KPI summary for portfolio reporting.
+    columns:
+      - name: metric_date
+        tests: [not_null]

@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Text-first raw ingestion schema loaded from landing CSV files.
+    tables:
+      - name: customers
+      - name: customer_locations
+      - name: products
+      - name: product_categories
+      - name: suppliers
+      - name: orders
+      - name: order_items
+      - name: payments
+      - name: returns
+      - name: inventory_snapshots
+      - name: marketing_campaigns
+      - name: web_events

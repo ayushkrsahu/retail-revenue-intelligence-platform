@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: int_valid_orders
+    description: Order records that passed staging validation and customer identity checks.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+
+  - name: int_valid_payments
+    description: Payment records with standardized success/failure indicators.
+    columns:
+      - name: payment_id
+        tests: [not_null, unique]
+
+  - name: int_valid_returns
+    description: Return records that can be tied back to valid staged orders.
+    columns:
+      - name: return_id
+        tests: [not_null, unique]
+
+  - name: int_revenue_adjustments
+    description: Order-level revenue correction logic for returns, cancellations, and failed payments.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: corrected_net_revenue
+        tests: [not_null]
+
+  - name: int_customer_identity_resolution
+    description: Customer identity resolution by customer ID and normalized email.
+    columns:
+      - name: resolved_customer_id
+        tests: [not_null, unique]
+
+  - name: int_product_category_standardization
+    description: Product, category, and supplier standardization bridge.
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: int_inventory_reconciliation
+    description: Inventory availability and mismatch flags.
+    columns:
+      - name: snapshot_id
+        tests: [not_null, unique]

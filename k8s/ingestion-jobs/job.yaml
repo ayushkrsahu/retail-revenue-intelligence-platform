@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: retail-ingestion
+  namespace: retail-revenue-platform
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingestion
+          image: retail-revenue-ingestion:local
+          imagePullPolicy: IfNotPresent
+          command:
+            - "sh"
+            - "-c"
+            - >
+              python -m src.data_generation.generate_retail_data --scale small &&
+              python -m src.ingestion.load_to_landing &&
+              python -m src.ingestion.validate_source_files &&
+              python -m src.ingestion.convert_to_parquet &&
+              python -m src.ingestion.load_raw_postgres
+          envFrom:
+            - configMapRef:
+                name: retail-platform-config
+            - secretRef:
+                name: retail-platform-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+  backoffLimit: 1

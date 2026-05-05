@@ -1,0 +1,69 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+id_rsa*
+aws-credentials*
+.aws/
+kubeconfig
+.kube/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+dist/
+build/
+*.egg-info/
+
+# Generated data and reports that can be regenerated
+data/landing/*
+data/raw/*
+data/quarantine/*
+data/archive/*
+!data/landing/.gitkeep
+!data/raw/.gitkeep
+!data/quarantine/.gitkeep
+!data/archive/.gitkeep
+data/sample/generated_*
+
+# dbt
+dbt/.user.yml
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Airflow
+airflow/logs/
+airflow/plugins/
+airflow/airflow.db
+airflow/webserver_config.py
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Docker and local runtime
+postgres-data/
+minio-data/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/extensions.json

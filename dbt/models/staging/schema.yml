@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned and deduplicated customer records.
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: email
+        description: Lower-cased and trimmed customer email when structurally valid.
+
+  - name: stg_customer_locations
+    description: Cleaned customer location records.
+    columns:
+      - name: location_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+  - name: stg_products
+    description: Cleaned product records with valid positive base prices.
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+      - name: base_price
+        tests: [not_null]
+
+  - name: stg_product_categories
+    description: Standardized category labels.
+    columns:
+      - name: category_id
+        tests: [not_null, unique]
+
+  - name: stg_suppliers
+    description: Standardized supplier records.
+    columns:
+      - name: supplier_id
+        tests: [not_null, unique]
+
+  - name: stg_orders
+    description: Valid, deduplicated orders with typed dates and amounts.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['completed', 'cancelled', 'returned', 'pending', 'failed_payment']
+      - name: customer_id
+        tests: [not_null]
+
+  - name: stg_order_items
+    description: Valid order item rows with positive quantity and unit price.
+    columns:
+      - name: order_item_id
+        tests: [not_null, unique]
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+  - name: stg_payments
+    description: Deduplicated payments with standardized statuses.
+    columns:
+      - name: payment_id
+        tests: [not_null, unique]
+      - name: payment_status
+        tests:
+          - accepted_values:
+              values: ['paid', 'failed', 'refunded', 'authorized', 'chargeback']
+
+  - name: stg_returns
+    description: Valid return records with positive return quantity and refund amount.
+    columns:
+      - name: return_id
+        tests: [not_null, unique]
+
+  - name: stg_inventory_snapshots
+    description: Typed inventory snapshots with mismatch indicators.
+    columns:
+      - name: snapshot_id
+        tests: [not_null, unique]
+
+  - name: stg_marketing_campaigns
+    description: Standardized campaign records with spend.
+    columns:
+      - name: campaign_id
+        tests: [not_null, unique]
+
+  - name: stg_web_events
+    description: Cleaned web events.
+    columns:
+      - name: event_id
+        tests: [not_null, unique]

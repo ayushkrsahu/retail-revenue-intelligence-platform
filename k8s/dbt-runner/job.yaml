@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dbt-runner
+  namespace: retail-revenue-platform
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dbt
+          image: retail-revenue-dbt:local
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "cd /app/dbt && dbt run --profiles-dir . && dbt test --profiles-dir ."]
+          envFrom:
+            - configMapRef:
+                name: retail-platform-config
+            - secretRef:
+                name: retail-platform-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+  backoffLimit: 1

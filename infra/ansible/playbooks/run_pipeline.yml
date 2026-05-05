@@ -1,0 +1,50 @@
+---
+- name: Run local retail revenue pipeline
+  hosts: local
+  gather_facts: false
+  vars:
+    project_root: "{{ playbook_dir }}/../../.."
+  tasks:
+    - name: Generate small source data
+      ansible.builtin.command: python -m src.data_generation.generate_retail_data --scale small
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Validate files and quarantine rejected rows
+      ansible.builtin.command: python -m src.ingestion.validate_source_files
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Convert landing files to Parquet
+      ansible.builtin.command: python -m src.ingestion.convert_to_parquet
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Load raw PostgreSQL tables
+      ansible.builtin.command: python -m src.ingestion.load_raw_postgres
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Run dbt transformations
+      ansible.builtin.command: dbt run --profiles-dir .
+      args:
+        chdir: "{{ project_root }}/dbt"
+
+    - name: Run dbt tests
+      ansible.builtin.command: dbt test --profiles-dir .
+      args:
+        chdir: "{{ project_root }}/dbt"
+
+    - name: Generate metrics and reports
+      ansible.builtin.shell: |
+        python -m src.metrics.calculate_quality_metrics
+        python -m src.metrics.calculate_quality_metrics --reconciliation
+        python -m src.metrics.calculate_business_metrics
+        python -m src.metrics.performance_benchmark
+      args:
+        chdir: "{{ project_root }}"
+
+    - name: Run pytest suite
+      ansible.builtin.command: pytest
+      args:
+        chdir: "{{ project_root }}"

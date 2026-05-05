@@ -1,0 +1,45 @@
+---
+- name: Set up local Retail Revenue Intelligence Platform
+  hosts: local
+  gather_facts: true
+  vars:
+    project_root: "{{ playbook_dir }}/../../.."
+  tasks:
+    - name: Check Python
+      ansible.builtin.command: python --version
+      changed_when: false
+
+    - name: Check Docker
+      ansible.builtin.command: docker --version
+      changed_when: false
+      ignore_errors: true
+
+    - name: Check Terraform
+      ansible.builtin.command: terraform version
+      changed_when: false
+      ignore_errors: true
+
+    - name: Create required local directories
+      ansible.builtin.file:
+        path: "{{ project_root }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - data/landing
+        - data/raw
+        - data/quarantine
+        - data/archive
+        - reports
+
+    - name: Create .env from .env.example if missing
+      ansible.builtin.copy:
+        src: "{{ project_root }}/.env.example"
+        dest: "{{ project_root }}/.env"
+        force: false
+        mode: "0600"
+
+    - name: Install Python dependencies
+      ansible.builtin.command: python -m pip install -r requirements.txt
+      args:
+        chdir: "{{ project_root }}"
+      changed_when: true

@@ -1,0 +1,39 @@
+---
+- name: Health check local Retail Revenue Intelligence Platform
+  hosts: local
+  gather_facts: false
+  vars:
+    project_root: "{{ playbook_dir }}/../../.."
+  tasks:
+    - name: Verify PostgreSQL connectivity
+      ansible.builtin.command: python -c "from src.utils.db import can_connect; ok,msg=can_connect(); print(msg); raise SystemExit(0 if ok else 1)"
+      args:
+        chdir: "{{ project_root }}"
+      changed_when: false
+      ignore_errors: true
+
+    - name: Verify MinIO availability
+      ansible.builtin.uri:
+        url: "http://localhost:9000/minio/health/live"
+        status_code: 200
+      ignore_errors: true
+
+    - name: Verify dbt project exists
+      ansible.builtin.stat:
+        path: "{{ project_root }}/dbt/dbt_project.yml"
+      register: dbt_project
+
+    - name: Fail when dbt project is missing
+      ansible.builtin.fail:
+        msg: "dbt/dbt_project.yml is missing."
+      when: not dbt_project.stat.exists
+
+    - name: Verify Airflow DAG exists
+      ansible.builtin.stat:
+        path: "{{ project_root }}/airflow/dags/retail_revenue_pipeline.py"
+      register: airflow_dag
+
+    - name: Fail when Airflow DAG is missing
+      ansible.builtin.fail:
+        msg: "Airflow DAG file is missing."
+      when: not airflow_dag.stat.exists

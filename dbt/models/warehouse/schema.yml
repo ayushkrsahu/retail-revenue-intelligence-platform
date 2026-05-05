@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customer dimension with resolved identity attributes.
+    columns:
+      - name: customer_key
+        tests: [not_null, unique]
+      - name: customer_id
+        tests: [not_null, unique]
+
+  - name: dim_customer_location
+    description: Snowflaked customer location dimension.
+    columns:
+      - name: customer_location_key
+        tests: [not_null, unique]
+
+  - name: dim_product
+    description: Product dimension linked to category and supplier dimensions.
+    columns:
+      - name: product_key
+        tests: [not_null, unique]
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: dim_product_category
+    description: Product category snowflake dimension with parent category attributes.
+    columns:
+      - name: product_category_key
+        tests: [not_null, unique]
+
+  - name: dim_supplier
+    description: Supplier snowflake dimension.
+    columns:
+      - name: supplier_key
+        tests: [not_null, unique]
+
+  - name: dim_date
+    description: Calendar dimension for retail reporting.
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+
+  - name: dim_payment_method
+    description: Payment method dimension.
+    columns:
+      - name: payment_method_key
+        tests: [not_null, unique]
+
+  - name: dim_campaign
+    description: Marketing campaign dimension including an unattributed row.
+    columns:
+      - name: campaign_key
+        tests: [not_null, unique]
+
+  - name: dim_channel
+    description: Sales and engagement channel dimension.
+    columns:
+      - name: channel_key
+        tests: [not_null, unique]
+
+  - name: fact_sales
+    description: Order item sales fact with corrected net revenue allocation.
+    columns:
+      - name: fact_sales_key
+        tests: [not_null, unique]
+      - name: corrected_net_revenue
+        tests: [not_null]
+
+  - name: fact_payments
+    description: Payment fact table.
+    columns:
+      - name: fact_payment_key
+        tests: [not_null, unique]
+
+  - name: fact_returns
+    description: Return fact table.
+    columns:
+      - name: fact_return_key
+        tests: [not_null, unique]
+
+  - name: fact_inventory_snapshot
+    description: Inventory snapshot fact table.
+    columns:
+      - name: fact_inventory_snapshot_key
+        tests: [not_null, unique]
+
+  - name: fact_web_events
+    description: Web event fact table.
+    columns:
+      - name: fact_web_event_key
+        tests: [not_null, unique]

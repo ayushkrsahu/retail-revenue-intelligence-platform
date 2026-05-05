@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: retail-platform-config
+  namespace: retail-revenue-platform
+data:
+  ENVIRONMENT: "local-k8s"
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "retail_dw"
+  POSTGRES_USER: "retail_user"
+  MINIO_ENDPOINT: "minio:9000"
+  MINIO_BUCKET: "retail-data-lake"
+  MINIO_SECURE: "false"
+  DATA_DIR: "/app/data"
